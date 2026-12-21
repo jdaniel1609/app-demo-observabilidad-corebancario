@@ -1,0 +1,128 @@
+# Copyright 2026 jdaniel1609 (CoreBank Perú) - derivado de los manifiestos de Bank of Anthos
+# (Google LLC, Apache License 2.0). https://www.apache.org/licenses/LICENSE-2.0
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contacts
+  labels:
+    app: contacts
+    app.kubernetes.io/name: contacts
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: identidad
+    tier: backend
+    corebank.pe/dominio: identidad
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: contacts
+      application: corebank-peru
+  template:
+    metadata:
+      labels:
+        app: contacts
+        app.kubernetes.io/name: contacts
+        app.kubernetes.io/part-of: corebank-peru
+        application: corebank-peru
+        environment: demo
+        team: identidad
+        tier: backend
+        corebank.pe/dominio: identidad
+    spec:
+      serviceAccountName: corebank
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: contacts
+      containers:
+        - name: contacts
+          image: us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/contacts:v0.6.11@sha256:67be31ff16e6e8de0ca0f8ee8fa9c23a900d89b2127d9877e69c488384ef8c2a
+          ports:
+            - containerPort: 8080
+              name: http-server
+          env:
+            - name: VERSION
+              value: "1.0.0"
+            - name: PORT
+              value: "8080"
+            - name: ENABLE_TRACING
+              value: "false"
+            - name: LOG_LEVEL
+              value: "info"
+          envFrom:
+            - configMapRef:
+                name: environment-config
+            - configMapRef:
+                name: accounts-db-config
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+              ephemeral-storage: 0.25Gi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+              ephemeral-storage: 0.5Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - all
+            privileged: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /tmp/.ssh
+              name: keys
+              readOnly: true
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - name: keys
+          secret:
+            secretName: jwt-key
+            items:
+              - key: jwtRS256.key.pub
+                path: publickey
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: contacts
+  labels:
+    app: contacts
+    app.kubernetes.io/name: contacts
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: identidad
+    tier: backend
+    corebank.pe/dominio: identidad
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  selector:
+    app: contacts
+    application: corebank-peru

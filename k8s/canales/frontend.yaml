@@ -1,0 +1,151 @@
+# Copyright 2026 jdaniel1609 (CoreBank Perú) - derivado de los manifiestos de Bank of Anthos
+# (Google LLC, Apache License 2.0). https://www.apache.org/licenses/LICENSE-2.0
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: canales
+    tier: frontend
+    corebank.pe/dominio: canales
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: frontend
+      application: corebank-peru
+  template:
+    metadata:
+      labels:
+        app: frontend
+        app.kubernetes.io/name: frontend
+        app.kubernetes.io/part-of: corebank-peru
+        application: corebank-peru
+        environment: demo
+        team: canales
+        tier: frontend
+        corebank.pe/dominio: canales
+    spec:
+      serviceAccountName: corebank
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: frontend
+      containers:
+        - name: frontend
+          image: corebank-frontend
+          ports:
+            - containerPort: 8080
+              name: http-server
+          env:
+            - name: VERSION
+              value: "1.0.0"
+            - name: PORT
+              value: "8080"
+            - name: SCHEME
+              value: "http"
+            - name: LOG_LEVEL
+              value: "info"
+            - name: BANK_NAME
+              value: "CoreBank Perú"
+            - name: CLUSTER_NAME
+              value: "corebank-demo"
+            - name: BACKEND_TIMEOUT
+              value: "4"
+            - name: DEFAULT_USERNAME
+              valueFrom: {configMapKeyRef: {name: demo-data-config, key: DEMO_LOGIN_USERNAME}}
+            - name: DEFAULT_PASSWORD
+              valueFrom: {configMapKeyRef: {name: demo-data-config, key: DEMO_LOGIN_PASSWORD}}
+            - name: REGISTERED_OAUTH_CLIENT_ID
+              valueFrom: {configMapKeyRef: {name: oauth-config, key: DEMO_OAUTH_CLIENT_ID}}
+            - name: ALLOWED_OAUTH_REDIRECT_URI
+              valueFrom: {configMapKeyRef: {name: oauth-config, key: DEMO_OAUTH_REDIRECT_URI}}
+          envFrom:
+            - configMapRef:
+                name: environment-config
+            - configMapRef:
+                name: service-api-config
+            - configMapRef:
+                name: fault-config
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+              ephemeral-storage: 0.25Gi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+              ephemeral-storage: 0.5Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - all
+            privileged: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /tmp/.ssh
+              name: keys
+              readOnly: true
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - name: keys
+          secret:
+            secretName: jwt-key
+            items:
+              - key: jwtRS256.key.pub
+                path: publickey
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: canales
+    tier: frontend
+    corebank.pe/dominio: canales
+spec:
+  type: LoadBalancer
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  selector:
+    app: frontend
+    application: corebank-peru

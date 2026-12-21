@@ -1,0 +1,12 @@
+# Copyright 2026 jdaniel1609 (CoreBank Perú) - derivado de los manifiestos de Bank of Anthos
+# (Google LLC, Apache License 2.0). https://www.apache.org/licenses/LICENSE-2.0
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: corebank-ledger
+resources:
+  - serviceaccount.yaml
+  - configmaps.yaml
+  - ledger-db.yaml
+  - ledgerwriter.yaml
+  - balancereader.yaml
+  - transactionhistory.yaml

@@ -1,0 +1,18 @@
+# Copyright 2026 jdaniel1609 (CoreBank Perú) - derivado de los manifiestos de Bank of Anthos
+# (Google LLC, Apache License 2.0). https://www.apache.org/licenses/LICENSE-2.0
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespaces.yaml
+  - canales
+  - identidad
+  - ledger
+  - load
+# Imágenes propias: se publican con el workflow .github/workflows/build-images.yml
+images:
+  - name: corebank-frontend
+    newName: ghcr.io/jdaniel1609/app-demo-observabilidad-corebancario/frontend
+    newTag: "1.0.0"
+  - name: corebank-loadgenerator
+    newName: ghcr.io/jdaniel1609/app-demo-observabilidad-corebancario/loadgenerator
+    newTag: "1.0.0"

@@ -1,0 +1,208 @@
+<!--
+Copyright 2020 Google LLC
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<html lang="es">
+  <head>
+{% include 'shared/html_head.html' %}
+  </head>
+  <body>
+{% include 'shared/platform_banner.html' %}
+{% include 'shared/navigation.html' %}
+    <!-- Main Content -->
+    <main class="container">
+      <!-- Header -->
+      <div class="row d-flex align-items-end header header-body">
+        <div class="col-lg-4"><a href="/login" type="button" class="btn btn-secondary"><span class="mr-2 material-icons arrow-back">arrow_back</span>Volver</a></div>
+        <div class="col-md-8">
+          <h2 class="header-title" id="signup-title">Apertura de cuenta CoreBank Perú</h2>
+        </div>
+      </div>
+      <div class="row mt-5 mb-5">
+        <div class="col-lg-10 offset-lg-1">
+          <div class="card">
+            <div class="card-body">
+              <div class="row mt-4">
+                <div class="col-10 offset-1 mb-2">
+                  <form id="signup-form" class="needs-validation" novalidate="" method="POST" action="/signup">
+                    <h4 class="mb-4">Datos de acceso</h4>
+                    <div id="alertBanner" class="alert alert-danger mb-4 hidden" role="alert">
+                      <span class="alert-icon mr-2 material-icons error-icon">error</span>Las contraseñas no coinciden. Intente nuevamente.
+                    </div>
+                    <div class="mb-5">
+                      <label class="text-uppercase text-muted secondary-text" for="username">Usuario</label>
+                      <div class="input-group mt-2 mb-5">
+                        <div class="input-group-prepend mr-2">
+                          <span class="input-group-text"><span class="material-icons">account_circle</span></span>
+                        </div>
+                        <input class="form-control" type="text" id="signup-username" name="username" autocomplete="off" pattern="([a-zA-Z0-9_]){2,15}" required>
+                        <div class="invalid-feedback">
+                            Ingrese un usuario válido: de 2 a 15 caracteres alfanuméricos o guion bajo.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mb-5">
+                      <label class="text-uppercase text-muted secondary-text" for="password">Contraseña</label>
+                      <div class="input-group mt-2 mb-5">
+                        <div class="input-group-prepend mr-2">
+                          <span class="input-group-text"><span class="material-icons">lock</span></span>
+                        </div>
+                        <input class="form-control" type="password" id="signup-password" value="" name="password" autocomplete="off" required>
+                        <div class="invalid-feedback">
+                            Ingrese una contraseña.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mb-5">
+                      <label class="text-uppercase text-muted secondary-text" for="password-repeat">Confirmar contraseña</label>
+                      <div class="input-group mt-2 mb-5">
+                        <div class="input-group-prepend mr-2">
+                          <span class="input-group-text"><span class="material-icons">lock</span></span>
+                        </div>
+                        <input class="form-control" type="password" id="signup-password-repeat" name="password-repeat" autocomplete="off" required>
+                        <div class="invalid-feedback">
+                            Confirme su contraseña.
+                        </div>
+                      </div>
+                    </div>
+
+                    <h4 class="mb-4">Datos personales</h4>
+                    <h6 class="mb-5">Algunos campos son de solo lectura en esta demo.</h6>
+
+                    <div class="row mb-5">
+                      <div class="col-md-6">
+                        <label class="text-uppercase text-muted secondary-text" for="firstname">Nombres</label>
+                        <input type="text" class="form-control" id="signup-firstname" name="firstname" required>
+                        <div class="invalid-feedback">
+                          Ingrese sus nombres.
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="text-uppercase text-muted secondary-text" for="lastname">Apellidos</label>
+                        <input type="text" class="form-control" id="signup-lastname" name="lastname" required>
+                        <div class="invalid-feedback">
+                          Ingrese sus apellidos.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mb-5">
+                      <label class="text-uppercase text-muted secondary-text" for="address">Dirección</label>
+                      <input type="text" class="form-control" id="address" name="address" value="Av. Javier Prado Este 1234, San Isidro, Lima" readonly>
+                      <div class="invalid-feedback">
+                        Ingrese su dirección.
+                      </div>
+                    </div>
+
+                    <div class="row mb-5">
+                      <div class="col-md-5">
+                        <label class="text-uppercase text-muted secondary-text" for="country">País</label>
+                        <select class="custom-select d-block w-100" id="country" name="country" readonly>
+                          <option selected>Perú</option>
+                        </select>
+                        <div class="invalid-feedback">
+                          Seleccione un país válido.
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <label class="text-uppercase text-muted secondary-text" for="state">Departamento</label>
+                        <select class="custom-select d-block w-100" id="state" name="state" readonly>
+                          <option value="">Seleccione...</option>
+                          <option value="AM">Amazonas</option>
+                          <option value="AN">Áncash</option>
+                          <option value="AP">Apurímac</option>
+                          <option value="AR">Arequipa</option>
+                          <option value="AY">Ayacucho</option>
+                          <option value="CJ">Cajamarca</option>
+                          <option value="CL">Callao</option>
+                          <option value="CU">Cusco</option>
+                          <option value="HV">Huancavelica</option>
+                          <option value="HU">Huánuco</option>
+                          <option value="IC">Ica</option>
+                          <option value="JU">Junín</option>
+                          <option value="LL">La Libertad</option>
+                          <option value="LA">Lambayeque</option>
+                          <option selected value="LM">Lima</option>
+                          <option value="LO">Loreto</option>
+                          <option value="MD">Madre de Dios</option>
+                          <option value="MO">Moquegua</option>
+                          <option value="PA">Pasco</option>
+                          <option value="PI">Piura</option>
+                          <option value="PU">Puno</option>
+                          <option value="SM">San Martín</option>
+                          <option value="TA">Tacna</option>
+                          <option value="TU">Tumbes</option>
+                          <option value="UC">Ucayali</option>
+                        </select>
+                        <div class="invalid-feedback">
+                          Seleccione un departamento válido.
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="text-uppercase text-muted secondary-text" for="zip">Código postal</label>
+                        <input type="text" class="form-control" id="zip" name="zip" value="15036" readonly>
+                        <div class="invalid-feedback">
+                          El código postal es obligatorio.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row mb-5">
+                      <div class="col-md-6">
+                        <label class="text-uppercase text-muted secondary-text" for="social">DNI</label>
+                        <input type="text" class="form-control" id="ssn" name="ssn" value="" pattern="[0-9]{8}" maxlength="8" inputmode="numeric" required>
+                        <div class="invalid-feedback">
+                          Ingrese un DNI válido de 8 dígitos.
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="text-uppercase text-muted secondary-text" for="birthday">Fecha de nacimiento</label>
+                        <input type="date" class="form-control" id="signup-birthday" name="birthday"  min="1900-01-01" required>
+                        <div class="invalid-feedback">
+                          Ingrese una fecha de nacimiento válida.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mb-5">
+                      <label class="text-uppercase text-muted secondary-text" for="timezone">Zona horaria</label>
+                      <select class="custom-select d-block w-100" id="timezone" name="timezone" required>
+                        <option selected value="-5">(GMT-05:00) Lima, Bogotá, Quito</option>
+                      </select>
+                      <div class="invalid-feedback">
+                        Seleccione una zona horaria válida.
+                      </div>
+                    </div>
+
+                    <hr class="mb-4">
+                    <div class="col-lg-10 offset-lg-1 sign-in">
+                      <button class="btn btn-block btn-primary" type="submit">Crear cuenta</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+{% include 'shared/footer.html' %}
+{% include 'shared/scripts.html' %}
+    <!-- Page specific-->
+    <script src="static/scripts/signup.js"></script>
+  </body>
+</html>

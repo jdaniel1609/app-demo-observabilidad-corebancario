@@ -1,0 +1,157 @@
+# Copyright 2026 jdaniel1609 (CoreBank Perú) - derivado de los manifiestos de Bank of Anthos
+# (Google LLC, Apache License 2.0). https://www.apache.org/licenses/LICENSE-2.0
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transactionhistory
+  labels:
+    app: transactionhistory
+    app.kubernetes.io/name: transactionhistory
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: ledger
+    tier: backend
+    corebank.pe/dominio: ledger
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: transactionhistory
+      application: corebank-peru
+  template:
+    metadata:
+      labels:
+        app: transactionhistory
+        app.kubernetes.io/name: transactionhistory
+        app.kubernetes.io/part-of: corebank-peru
+        application: corebank-peru
+        environment: demo
+        team: ledger
+        tier: backend
+        corebank.pe/dominio: ledger
+    spec:
+      serviceAccountName: corebank
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: transactionhistory
+      containers:
+        - name: transactionhistory
+          image: us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/transactionhistory:v0.6.11@sha256:609acd4d93aed03139a59e3c4f58bedb695cf4649dbe6fae636d2f45bad3d811
+          ports:
+            - containerPort: 8080
+              name: http-server
+          env:
+            - name: VERSION
+              value: "1.0.0"
+            - name: PORT
+              value: "8080"
+            - name: ENABLE_TRACING
+              value: "false"
+            - name: ENABLE_METRICS
+              value: "false"
+            - name: POLL_MS
+              value: "100"
+            - name: CACHE_SIZE
+              value: "1000"
+            - name: CACHE_MINUTES
+              value: "60"
+            - name: HISTORY_LIMIT
+              value: "100"
+            - name: JVM_OPTS
+              value: "-XX:+UnlockExperimentalVMOptions -XX:+UseCGroupMemoryLimitForHeap -Xms256m -Xmx512m"
+            - name: LOG_LEVEL
+              value: "info"
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          envFrom:
+            - configMapRef:
+                name: environment-config
+            - configMapRef:
+                name: ledger-db-config
+          livenessProbe:
+            httpGet:
+              path: /healthy
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 5
+            timeoutSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            timeoutSeconds: 10
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: /healthy
+              port: 8080
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+              ephemeral-storage: 0.25Gi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 0.5Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - all
+            privileged: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /tmp/.ssh
+              name: keys
+              readOnly: true
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - name: keys
+          secret:
+            secretName: jwt-key
+            items:
+              - key: jwtRS256.key.pub
+                path: publickey
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transactionhistory
+  labels:
+    app: transactionhistory
+    app.kubernetes.io/name: transactionhistory
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: ledger
+    tier: backend
+    corebank.pe/dominio: ledger
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  selector:
+    app: transactionhistory
+    application: corebank-peru

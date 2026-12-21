@@ -1,0 +1,25 @@
+CoreBank Perú - app-demo-observabilidad-corebancario
+Copyright 2026 jdaniel1609
+
+Este producto es una OBRA DERIVADA de Bank of Anthos:
+
+  Bank of Anthos
+  Copyright Google LLC
+  https://github.com/GoogleCloudPlatform/bank-of-anthos
+  Licenciado bajo Apache License, Version 2.0
+
+Qué se tomó de Bank of Anthos (v0.6.11, commit 8914958e):
+  - Las imágenes oficiales de los servicios userservice, contacts, ledgerwriter,
+    balancereader, transactionhistory, accounts-db y ledger-db se usan SIN
+    modificaciones (referenciadas por digest en k8s/).
+  - src/frontend/ y src/loadgenerator/ son copias MODIFICADAS de los originales.
+  - Los manifiestos de k8s/ derivan de kubernetes-manifests/ del proyecto original.
+
+Cambios principales (resumen):
+  - Frontend: textos en español, moneda soles (S/), campos Perú (DNI, departamento),
+    marca "CoreBank Perú", rutas Open Banking simuladas, inyección de fallos
+    (src/frontend/fault_injection.py) y eliminación del exportador de Google Cloud Trace.
+  - Loadgenerator: reescrito para cubrir todos los flujos con montos en soles y fallos.
+  - Despliegue en 4 namespaces con réplicas 2-3, scripts de automatización y docker compose.
+
+Los archivos modificados conservan su cabecera de licencia original de Google LLC.

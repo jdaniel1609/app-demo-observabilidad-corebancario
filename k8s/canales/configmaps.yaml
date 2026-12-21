@@ -1,0 +1,54 @@
+# Copyright 2026 jdaniel1609 (CoreBank Perú) - derivado de los manifiestos de Bank of Anthos
+# (Google LLC, Apache License 2.0). https://www.apache.org/licenses/LICENSE-2.0
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: environment-config
+  labels: {app.kubernetes.io/part-of: corebank-peru}
+data:
+  LOCAL_ROUTING_NUM: "883745000"
+  PUB_KEY_PATH: "/tmp/.ssh/publickey"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-data-config
+  labels: {app.kubernetes.io/part-of: corebank-peru}
+data:
+  USE_DEMO_DATA: "True"
+  DEMO_LOGIN_USERNAME: "testuser"
+  DEMO_LOGIN_PASSWORD: "bankofanthos"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-api-config
+  labels: {app.kubernetes.io/part-of: corebank-peru}
+data:
+  TRANSACTIONS_API_ADDR: "ledgerwriter.corebank-ledger.svc.cluster.local:8080"
+  BALANCES_API_ADDR: "balancereader.corebank-ledger.svc.cluster.local:8080"
+  HISTORY_API_ADDR: "transactionhistory.corebank-ledger.svc.cluster.local:8080"
+  CONTACTS_API_ADDR: "contacts.corebank-identidad.svc.cluster.local:8080"
+  USERSERVICE_API_ADDR: "userservice.corebank-identidad.svc.cluster.local:8080"
+---
+# Open Banking simulado: el propio frontend actúa como app de terceros (/openbanking/callback)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oauth-config
+  labels: {app.kubernetes.io/part-of: corebank-peru}
+data:
+  DEMO_OAUTH_CLIENT_ID: "corebank-demo-app"
+  DEMO_OAUTH_REDIRECT_URI: "http://frontend.corebank-canales.svc.cluster.local/openbanking/callback"
+---
+# Inyección de fallos técnicos (5 %-30 % por flujo). Ver docs/FALLOS.md
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fault-config
+  labels: {app.kubernetes.io/part-of: corebank-peru}
+data:
+  FAULT_INJECTION_ENABLED: "true"
+  FAULT_RATE_MIN: "0.05"
+  FAULT_RATE_MAX: "0.30"
+  FAULT_REROLL_SECONDS: "300"

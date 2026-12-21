@@ -1,0 +1,138 @@
+# Copyright 2026 jdaniel1609 (CoreBank Perú) - derivado de los manifiestos de Bank of Anthos
+# (Google LLC, Apache License 2.0). https://www.apache.org/licenses/LICENSE-2.0
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: userservice
+  labels:
+    app: userservice
+    app.kubernetes.io/name: userservice
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: identidad
+    tier: backend
+    corebank.pe/dominio: identidad
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: userservice
+      application: corebank-peru
+  template:
+    metadata:
+      labels:
+        app: userservice
+        app.kubernetes.io/name: userservice
+        app.kubernetes.io/part-of: corebank-peru
+        application: corebank-peru
+        environment: demo
+        team: identidad
+        tier: backend
+        corebank.pe/dominio: identidad
+    spec:
+      serviceAccountName: corebank
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: userservice
+      containers:
+        - name: userservice
+          image: us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/userservice:v0.6.11@sha256:4fcd6638b5ba9ac29096e83ea04f4ff280d1c66874908c7e1156337cad459dc0
+          ports:
+            - containerPort: 8080
+              name: http-server
+          env:
+            - name: VERSION
+              value: "1.0.0"
+            - name: PORT
+              value: "8080"
+            - name: ENABLE_TRACING
+              value: "false"
+            - name: TOKEN_EXPIRY_SECONDS
+              value: "3600"
+            - name: PRIV_KEY_PATH
+              value: "/tmp/.ssh/privatekey"
+            - name: LOG_LEVEL
+              value: "info"
+            - name: LOGIN_RATE_LIMIT_MAX_ATTEMPTS
+              value: "1000000"
+            - name: SIGNUP_RATE_LIMIT_MAX_ATTEMPTS
+              value: "1000000"
+          envFrom:
+            - configMapRef:
+                name: environment-config
+            - configMapRef:
+                name: accounts-db-config
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: 260m
+              memory: 128Mi
+              ephemeral-storage: 0.25Gi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+              ephemeral-storage: 0.5Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - all
+            privileged: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /tmp/.ssh
+              name: keys
+              readOnly: true
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - name: keys
+          secret:
+            secretName: jwt-key
+            items:
+              - key: jwtRS256.key
+                path: privatekey
+              - key: jwtRS256.key.pub
+                path: publickey
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: userservice
+  labels:
+    app: userservice
+    app.kubernetes.io/name: userservice
+    app.kubernetes.io/part-of: corebank-peru
+    application: corebank-peru
+    environment: demo
+    team: identidad
+    tier: backend
+    corebank.pe/dominio: identidad
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  selector:
+    app: userservice
+    application: corebank-peru
